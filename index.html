@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="pl" dir="ltr" class="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="assets/images/favicon.png?v=1">
+    <title>Editor X — Nowoczesny Edytor Blokowy</title>
+
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Merriweather:ital,wght@0,400;0,700;1,400&amp;family=Playfair+Display:wght@600;700&amp;display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest" crossorigin="anonymous"></script>
+
+
+</head>
+
+<body>
+
+    <!-- Main App Container -->
+    <div class="app-shell">
+        <!-- EditorWrapper -->
+        <div id="editor-wrapper" class="editor-frame">
+
+            <!-- TOP TOOLBAR -->
+            <header id="editor-toolbar" class="editor-toolbar">
+                <!-- HistoryToolbarPlugin -->
+                <div class="toolbar-group">
+                    <button type="button" onclick="execCmd('undo')" title="Cofnij (Ctrl+Z)" class="toolbar-btn">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            data-lucide="undo-2" aria-hidden="true" class="lucide lucide-undo-2 icon-md">
+                            <path d="M9 14 4 9l5-5"></path>
+                            <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"></path>
+                        </svg>
+                    </button>
+                    <button type="button" onclick="execCmd('redo')" title="Ponów (Ctrl+Y)" class="toolbar-btn">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            data-lucide="redo-2" aria-hidden="true" class="lucide lucide-redo-2 icon-md">
+                            <path d="m15 14 5-5-5-5"></path>
+                            <path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5 5.5 5.5 0 0 0 9.5 20H13"></path>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="toolbar-sep"></div>
+
+                <!-- BlockFormatToolbarPlugin -->
+                <div class="dropdown-anchor">
+                    <button type="button" id="block-format-btn" onclick="toggleDropdown('block-format-menu')"
+                        class="toolbar-btn toolbar-btn-dropdown">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            data-lucide="pilcrow" aria-hidden="true" class="lucide lucide-pilcrow icon-sm">
+                            <path d="M13 4v16"></path>
+                            <path d="M17 4v16"></path>
+                            <path d="M19 4H9.5a4.5 4.5 0 0 0 0 9H13"></path>
+                        </svg>
+                        <span id="current-block-label">Akapit</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            data-lucide="chevron-down" aria-hidden="true" class="lucide lucide-chevron-down icon-sm">
+                            <path d="m6 9 6 6 6-6"></path>
+                        </svg>
+                    </button>
+                    <div id="block-format-menu" class="dropdown-menu hidden">
+                        <button type="button" onclick="applyBlockFormat('P', 'Akapit')" class="dropdown-item"><svg
+                                xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" data-lucide="pilcrow" aria-hidden="true"
+                                class="lucide lucide-pilcrow icon-sm">
+                                <path d="M13 4v16"></path>
+                                <path d="M17 4v16"></path>
+                                <path d="M19 4H9.5a4.5 4.5 0 0 0 0 9H13"></path>
+                            </svg> Akapit</button>
+                        <button type="button" onclick="applyBlockFormat('H1', 'Nagłówek 1')" class="dropdown-item"><svg
+                                xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" data-lucide="heading-1" aria-hidden="true"
+                                class="lucide lucide-heading-1 icon-sm">
+                                <path d="M4 12h8"></path>
+                                <path d="M4 18V6"></path>
+                                <path d="M12 18V6"></path>
+                                <path d="m17 12 3-2v8"></path>
+                            </svg> Nagłówek 1</button>
+                        <button type="button" onclick="applyBlockFormat('H2', 'Nagłówek 2')" class="dropdown-item"><svg
+                                xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" data-lucide="heading-2" aria-hidden="true"
+                                class="lucide lucide-heading-2 icon-sm">
+                                <path d="M4 12h8"></path>
+                                <path d="M4 18V6"></path>
+                                <path d="M12 18V6"></path>
+                                <path d="M21 18h-4c0-4 4-3 4-6 0-1.5-2-2.5-4-1"></path>
+                            </svg> Nagłówek 2</button>
+                        <button type="button" onclick="applyBlockFormat('H3', 'Nagłówek 3')" class="dropdown-item"><svg
+                                xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" data-lucide="heading-3" aria-hidden="true"
+                                class="lucide lucide-heading-3 icon-sm">
+                                <path d="M4 12h8"></path>
+                                <path d="M4 18V6"></path>
+                                <path d="M12 18V6"></path>
+                                <path d="M17.5 10.5c1.7-1 3.5 0 3.5 1.5a2 2 0 0 1-2 2"></path>
+                                <path d="M17 17.5c2 1.5 4 .3 4-1.5a2 2 0 0 0-2-2"></path>
+                            </svg> Nagłówek 3</button>
+                        <button type="button" onclick="execCmd('insertUnorderedList'); closeDropdowns();"
+                            class="dropdown-item"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round" data-lucide="list" aria-hidden="true"
+                                class="lucide lucide-list icon-sm">
+                                <path d="M3 5h.01"></path>
+                                <path d="M3 12h.01"></path>
+                                <path d="M3 19h.01"></path>
+                                <path d="M8 5h13"></path>
+                                <path d="M8 12h13"></path>
+                                <path d="M8 19h13"></path>
+                            </svg> Lista punktowana</button>
+                        <button type="button" onclick="execCmd('insertOrderedList'); closeDropdowns();"
+                            class="dropdown-item"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round" data-lucide="list-ordered"
+                                aria-hidden="true" class="lucide lucide-list-ordered icon-sm">
+                                <path d="M11 5h10"></path>
+                                <path d="M11 12h10"></path>
+                                <path d="M11 19h10"></path>
+                                <path d="M4 4h1v5"></path>
+                                <path d="M4 9h2"></path>
+                                <path d="M6.5 20H3.4c0-1 2.6-1.925 2.6-3.5a1.5 1.5 0 0 0-2.6-1.02"></path>
+                            </svg> Lista numerowana</button>
+                        <button type="button" onclick="applyBlockFormat('BLOCKQUOTE', 'Cytat')"
+                            class="dropdown-item"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round" data-lucide="quote" aria-hidden="true"
+                                class="lucide lucide-quote icon-sm">
+                                <path
+                                    d="M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z">
+                                </path>
+                                <path
+                                    d="M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z">
+                                </path>
+                            </svg> Cytat</button>
+                        <button type="button" onclick="insertBlockType('code'); closeDropdowns();"
+                            class="dropdown-item"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round" data-lucide="code" aria-hidden="true"
+                                class="lucide lucide-code icon-sm">
+                                <path d="m16 18 6-6-6-6"></path>
+                                <path d="m8 6-6 6 6 6"></path>
+                            </svg> Blok kodu</button>
+                    </div>
+                </div>
+
+                <div class="toolbar-sep"></div>
+
+                <!-- FontFamilyToolbarPlugin -->
+                <div class="dropdown-anchor">
+                    <button type="button" onclick="toggleDropdown('font-family-menu')"
+                        class="toolbar-btn toolbar-btn-dropdown">
+                        <span id="current-font-label">Inter</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            data-lucide="chevron-down" aria-hidden="true" class="lucide lucide-chevron-down icon-sm">
+                            <path d="m6 9 6 6 6-6"></path>
+                        </svg>
+                    </button>
+                    <div id="font-family-menu" class="dropdown-menu hidden">
+                        <button type="button" onclick="applyFontFamily('Inter, sans-serif', 'Inter')"
+                            class="dropdown-item">Inter</button>
+                        <button type="button" onclick="applyFontFamily('Merriweather, serif', 'Merriweather')"
+                            class="dropdown-item" style="font-family: Merriweather, serif;">Merriweather</button>
+                        <button type="button" onclick="applyFontFamily('\'Playfair Display\', serif', 'Playfair')"
+                            class="dropdown-item" style="font-family: 'Playfair Display', serif;">Playfair
+                            Display</button>
+                        <button type="button" onclick="applyFontFamily('\'JetBrains Mono\', monospace', 'Mono')"
+                            class="dropdown-item" style="font-family: 'JetBrains Mono', monospace;">JetBrains
+                            Mono</button>
+                    </div>
+                </div>
+
+                <!-- FontSizeToolbarPlugin -->
+                <div class="font-size-box">
+                    <button type="button" onclick="changeFontSize(-1)" title="Zmniejsz czcionkę"
+                        class="font-size-step">-</button>
+                    <span id="font-size-display" class="font-size-val">16</span>
+                    <button type="button" onclick="changeFontSize(1)" title="Zwiększ czcionkę"
+                        class="font-size-step">+</button>
+                </div>
+
+                <div class="toolbar-sep"></div>
+
+                <!-- TextFormatToolbarPlugin -->
+                <div class="toolbar-group">
+                    <button type="button" id="btn-bold" onclick="execCmd('bold')" title="Pogrubienie (Ctrl+B)"
+                        class="toolbar-btn">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            data-lucide="bold" aria-hidden="true" class="lucide lucide-bold icon-md">
+                            <path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"></path>
+                        </svg>
+                    </button>
+                    <button type="button" id="btn-italic" onclick="execCmd('italic')" title="Kursywa (Ctrl+I)"
+                        class="toolbar-btn">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            data-lucide="italic" aria-hidden="true" class="lucide lucide-italic icon-md">
+                            <line x1="19" x2="10" y1="4" y2="4"></line>
+                            <line x1="14" x2="5" y1="20" y2="20"></line>
+                            <line x1="15" x2="9" y1="4" y2="20"></line>
+                        </svg>
+                    </button>
+                    <button type="button" id="btn-underline" onclick="execCmd('underline')"
+                        title="Podkreślenie (Ctrl+U)" class="toolbar-btn">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            data-lucide="underline" aria-hidden="true" class="lucide lucide-underline icon-md">
+                            <path d="M6 4v6a6 6 0 0 0 12 0V4"></path>
+                            <line x1="4" x2="20" y1="20" y2="20"></line>
+                        </svg>
+                    </button>
+                    <button type="button" id="btn-strike" onclick="execCmd('strikeThrough')" title="Przekreślenie"
+                        class="toolbar-btn">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            data-lucide="strikethrough" aria-hidden="true" class="lucide lucide-strikethrough icon-md">
+                            <path d="M16 4H9a3 3 0 0 0-2.83 4"></path>
+                            <path d="M14 12a4 4 0 0 1 0 8H6"></path>
+                            <line x1="4" x2="20" y1="12" y2="12"></line>
+                        </svg>
+                    </button>
+                    <button type="button" onclick="wrapInlineCode()" title="Kod w linii" class="toolbar-btn">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            data-lucide="code-2" aria-hidden="true" class="lucide lucide-code-2 icon-md">
+                            <path d="m18 16 4-4-4-4"></path>
+                            <path d="m6 8-4 4 4 4"></path>
+                            <path d="m14.5 4-5 16"></path>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="toolbar-sep"></div>
+
+                <!-- ColorToolbarPlugin -->
+                <div class="dropdown-anchor">
+                    <button type="button" onclick="toggleDropdown('color-menu')" title="Kolor tekstu i tła"
+                        class="toolbar-btn">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            data-lucide="palette" aria-hidden="true" class="lucide lucide-palette icon-md">
+                            <path
+                                d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z">
+                            </path>
+                            <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"></circle>
+                            <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"></circle>
+                            <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"></circle>
+                            <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"></circle>
+                        </svg>
+                    </button>
+                    <div id="color-menu" class="dropdown-menu dropdown-menu-colors hidden">
+                        <div class="color-section-label">Kolor tekstu</div>
+                        <div class="color-grid" style="margin-bottom: 0.625rem;">
+                            <button type="button" onclick="applyTextColor('#09090b')" class="color-swatch"
+                                style="background:#09090b"></button>
+                            <button type="button" onclick="applyTextColor('#dc2626')" class="color-swatch"
+                                style="background:#dc2626"></button>
+                            <button type="button" onclick="applyTextColor('#ea580c')" class="color-swatch"
+                                style="background:#ea580c"></button>
+                            <button type="button" onclick="applyTextColor('#16a34a')" class="color-swatch"
+                                style="background:#16a34a"></button>
+                            <button type="button" onclick="applyTextColor('#2563eb')" class="color-swatch"
+                                style="background:#2563eb"></button>
+                            <button type="button" onclick="applyTextColor('#9333ea')" class="color-swatch"
+                                style="background:#9333ea"></button>
+                        </div>
+                        <div class="color-section-label">Wyróżnienie (tło)</div>
+                        <div class="color-grid">
+                            <button type="button" onclick="applyHighlightColor('transparent')" class="color-swatch"
+                                style="background:transparent" title="Brak">×</button>
+                            <button type="button" onclick="applyHighlightColor('#fef08a')" class="color-swatch"
+                                style="background:#fef08a"></button>
+                            <button type="button" onclick="applyHighlightColor('#bbf7d0')" class="color-swatch"
+                                style="background:#bbf7d0"></button>
+                            <button type="button" onclick="applyHighlightColor('#bfdbfe')" class="color-swatch"
+                                style="background:#bfdbfe"></button>
+                            <button type="button" onclick="applyHighlightColor('#fbcfe8')" class="color-swatch"
+                                style="background:#fbcfe8"></button>
+                            <button type="button" onclick="applyHighlightColor('#e9d5ff')" class="color-swatch"
+                                style="background:#e9d5ff"></button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="toolbar-sep"></div>
+
+                <!-- ElementFormatToolbarPlugin & IndentToolbarPlugin -->
+                <div class="toolbar-group">
+                    <button type="button" onclick="execCmd('justifyLeft')" title="Wyrównaj do lewej"
+                        class="toolbar-btn">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            data-lucide="align-left" aria-hidden="true" class="lucide lucide-align-left icon-md">
+                            <path d="M21 5H3"></path>
+                            <path d="M15 12H3"></path>
+                            <path d="M17 19H3"></path>
+                        </svg>
+                    </button>
+                    <button type="button" onclick="execCmd('justifyCenter')" title="Wyśrodkuj" class="toolbar-btn">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            data-lucide="align-center" aria-hidden="true" class="lucide lucide-align-center icon-md">
+                            <path d="M21 5H3"></path>
+                            <path d="M17 12H7"></path>
+                            <path d="M19 19H5"></path>
+                        </svg>
+                    </button>
+                    <button type="button" onclick="execCmd('justifyRight')" title="Wyrównaj do prawej"
+                        class="toolbar-btn">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            data-lucide="align-right" aria-hidden="true" class="lucide lucide-align-right icon-md">
+                            <path d="M21 5H3"></path>
+                            <path d="M21 12H9"></path>
+                            <path d="M21 19H7"></path>
+                        </svg>
+                    </button>
+                    <button type="button" onclick="execCmd('outdent')" title="Zmniejsz wcięcie" class="toolbar-btn">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            data-lucide="outdent" aria-hidden="true" class="lucide lucide-outdent icon-md">
+                            <path d="M21 5H11"></path>
+                            <path d="M21 12H11"></path>
+                            <path d="M21 19H11"></path>
+                            <path d="m7 8-4 4 4 4"></path>
+                        </svg>
+                    </button>
+                    <button type="button" onclick="execCmd('indent')" title="Zwiększ wcięcie" class="toolbar-btn">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            data-lucide="indent" aria-hidden="true" class="lucide lucide-indent icon-md">
+                            <path d="M21 5H11"></path>
+                            <path d="M21 12H11"></path>
+                            <path d="M21 19H11"></path>
+                            <path d="m3 8 4 4-4 4"></path>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="toolbar-sep"></div>
+
+                <!-- BlockInsert Dropdown -->
+                <div class="dropdown-anchor">
+                    <button type="button" onclick="toggleDropdown('insert-block-menu')"
+                        class="toolbar-btn toolbar-btn-accent">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            data-lucide="plus" aria-hidden="true" class="lucide lucide-plus icon-sm">
+                            <path d="M5 12h14"></path>
+                            <path d="M12 5v14"></path>
+                        </svg>
+                        <span>Wstaw</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            data-lucide="chevron-down" aria-hidden="true" class="lucide lucide-chevron-down icon-sm">
+                            <path d="m6 9 6 6 6-6"></path>
+                        </svg>
+                    </button>
+                    <div id="insert-block-menu" class="dropdown-menu dropdown-menu-wide hidden">
+                        <button type="button" onclick="insertBlockType('hr'); closeDropdowns();"
+                            class="dropdown-item"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round" data-lucide="minus" aria-hidden="true"
+                                class="lucide lucide-minus icon-sm">
+                                <path d="M5 12h14"></path>
+                            </svg> Linia pozioma</button>
+                        <button type="button" onclick="insertBlockType('table'); closeDropdowns();"
+                            class="dropdown-item"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round" data-lucide="table" aria-hidden="true"
+                                class="lucide lucide-table icon-sm">
+                                <path d="M12 3v18"></path>
+                                <rect width="18" height="18" x="3" y="3" rx="2"></rect>
+                                <path d="M3 9h18"></path>
+                                <path d="M3 15h18"></path>
+                            </svg> Tabela (3×3)</button>
+                        <button type="button" onclick="insertBlockType('checklist'); closeDropdowns();"
+                            class="dropdown-item"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round" data-lucide="check-square"
+                                aria-hidden="true" class="lucide lucide-check-square icon-sm">
+                                <path d="M21 10.656V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12.344"></path>
+                                <path d="m9 11 3 3L22 4"></path>
+                            </svg> Lista zadań</button>
+                        <button type="button" onclick="insertBlockType('columns'); closeDropdowns();"
+                            class="dropdown-item"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round" data-lucide="columns-2"
+                                aria-hidden="true" class="lucide lucide-columns-2 icon-sm">
+                                <rect width="18" height="18" x="3" y="3" rx="2"></rect>
+                                <path d="M12 3v18"></path>
+                            </svg> Dwie kolumny</button>
+                        <button type="button" onclick="insertBlockType('code'); closeDropdowns();"
+                            class="dropdown-item"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round" data-lucide="file-code"
+                                aria-hidden="true" class="lucide lucide-file-code icon-sm">
+                                <path
+                                    d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z">
+                                </path>
+                                <path d="M14 2v5a1 1 0 0 0 1 1h5"></path>
+                                <path d="M10 12.5 8 15l2 2.5"></path>
+                                <path d="m14 12.5 2 2.5-2 2.5"></path>
+                            </svg> Blok kodu</button>
+                        <button type="button" onclick="insertBlockType('equation'); closeDropdowns();"
+                            class="dropdown-item"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round" data-lucide="sigma" aria-hidden="true"
+                                class="lucide lucide-sigma icon-sm">
+                                <path
+                                    d="M18 7V5a1 1 0 0 0-1-1H6.5a.5.5 0 0 0-.4.8l4.5 6a2 2 0 0 1 0 2.4l-4.5 6a.5.5 0 0 0 .4.8H17a1 1 0 0 0 1-1v-2">
+                                </path>
+                            </svg> Równanie matematyczne</button>
+                        <button type="button" onclick="insertBlockType('card'); closeDropdowns();"
+                            class="dropdown-item"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round" data-lucide="credit-card"
+                                aria-hidden="true" class="lucide lucide-credit-card icon-sm">
+                                <rect width="20" height="14" x="2" y="5" rx="2"></rect>
+                                <line x1="2" x2="22" y1="10" y2="10"></line>
+                                <path d="M6 14h2"></path>
+                            </svg> Karta informacyjna</button>
+                        <button type="button" onclick="insertBlockType('collapsible'); closeDropdowns();"
+                            class="dropdown-item"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round" data-lucide="chevrons-up-down"
+                                aria-hidden="true" class="lucide lucide-chevrons-up-down icon-sm">
+                                <path d="m7 15 5 5 5-5"></path>
+                                <path d="m7 9 5-5 5 5"></path>
+                            </svg> Sekcja rozwijana</button>
+                        <button type="button" onclick="insertBlockType('pullquote'); closeDropdowns();"
+                            class="dropdown-item"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round" data-lucide="message-square-quote"
+                                aria-hidden="true" class="lucide lucide-message-square-quote icon-sm">
+                                <path d="M14 14a2 2 0 0 0 2-2V8h-2"></path>
+                                <path
+                                    d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z">
+                                </path>
+                                <path d="M8 14a2 2 0 0 0 2-2V8H8"></path>
+                            </svg> Wyróżniony cytat</button>
+                        <button type="button" onclick="insertBlockType('poll'); closeDropdowns();"
+                            class="dropdown-item"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round" data-lucide="bar-chart-2"
+                                aria-hidden="true" class="lucide lucide-bar-chart-2 icon-sm">
+                                <path d="M5 21v-6"></path>
+                                <path d="M12 21V3"></path>
+                                <path d="M19 21V9"></path>
+                            </svg> Ankieta</button>
+                        <button type="button" onclick="insertBlockType('review'); closeDropdowns();"
+                            class="dropdown-item"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round" data-lucide="star" aria-hidden="true"
+                                class="lucide lucide-star icon-sm">
+                                <path
+                                    d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z">
+                                </path>
+                            </svg> Karta recenzji</button>
+                        <button type="button" onclick="insertBlockType('datetime'); closeDropdowns();"
+                            class="dropdown-item"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round" data-lucide="calendar" aria-hidden="true"
+                                class="lucide lucide-calendar icon-sm">
+                                <path d="M8 2v3"></path>
+                                <path d="M16 2v3"></path>
+                                <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                                <path d="M3 9h18"></path>
+                            </svg> Data i godzina</button>
+                        <button type="button" onclick="openImageModal(); closeDropdowns();" class="dropdown-item"><svg
+                                xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" data-lucide="image" aria-hidden="true"
+                                class="lucide lucide-image icon-sm">
+                                <rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect>
+                                <circle cx="9" cy="9" r="2"></circle>
+                                <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path>
+                            </svg> Obraz (URL)</button>
+                    </div>
+                </div>
+
+                <!-- Right Toolbar Actions -->
+                <div class="toolbar-group ms-auto">
+                    <div class="dropdown-anchor">
+                        <button type="button" onclick="toggleDropdown('pattern-menu')" title="Wzór tła edytora"
+                            class="toolbar-btn">
+                            <i data-lucide="grid-3x3" class="icon-md"></i>
+                        </button>
+                        <div id="pattern-menu" class="dropdown-menu hidden" style="left: auto; right: 0;">
+                            <button type="button" onclick="applyEditorPattern('none')" class="dropdown-item">Brak
+                                (gładkie)</button>
+                            <button type="button" onclick="applyEditorPattern('grid')"
+                                class="dropdown-item">Kratka</button>
+                            <button type="button" onclick="applyEditorPattern('dots')"
+                                class="dropdown-item">Kropki</button>
+                            <button type="button" onclick="applyEditorPattern('lines')" class="dropdown-item">Linie
+                                (zeszyt)</button>
+                            <button type="button" onclick="applyEditorPattern('blueprint')" class="dropdown-item">Siatka
+                                techniczna</button>
+                            <button type="button" onclick="applyEditorPattern('diagonal')" class="dropdown-item">Ukośne
+                                paski</button>
+                        </div>
+                    </div>
+                    <button type="button" id="source-mode-btn" onclick="toggleSourceMode()"
+                        title="Tryb kodu źródłowego (HTML)" class="toolbar-btn">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            data-lucide="code-xml" aria-hidden="true" class="lucide lucide-code-xml icon-md">
+                            <path d="m18 16 4-4-4-4"></path>
+                            <path d="m6 8-4 4 4 4"></path>
+                            <path d="m14.5 4-5 16"></path>
+                        </svg>
+                    </button>
+                    <button type="button" onclick="openPreviewTab()" title="Podgląd w nowej karcie" class="toolbar-btn">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            data-lucide="external-link" aria-hidden="true" class="lucide lucide-external-link icon-md">
+                            <path d="M15 3h6v6"></path>
+                            <path d="M10 14 21 3"></path>
+                            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                        </svg>
+                    </button>
+                    <button type="button" id="fullscreen-btn" onclick="toggleFullscreen()" title="Wypełnij kartę"
+                        class="toolbar-btn">
+                        <i data-lucide="maximize-2" class="icon-md"></i>
+                    </button>
+                    <button type="button" onclick="toggleFindReplace()" title="Znajdź i zamień (Ctrl+F)"
+                        class="toolbar-btn">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            data-lucide="search" aria-hidden="true" class="lucide lucide-search icon-md">
+                            <path d="m21 21-4.34-4.34"></path>
+                            <circle cx="11" cy="11" r="8"></circle>
+                        </svg>
+                    </button>
+                    <button type="button" onclick="openImportMarkdownModal()" title="Wklej kod Markdown (MD)"
+                        class="toolbar-btn">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            data-lucide="file-code-2" aria-hidden="true" class="lucide lucide-file-code-2 icon-md">
+                            <path
+                                d="M4 12.15V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2h-3.35">
+                            </path>
+                            <path d="M14 2v5a1 1 0 0 0 1 1h5"></path>
+                            <path d="m5 16-3 3 3 3"></path>
+                            <path d="m9 22 3-3-3-3"></path>
+                        </svg>
+                    </button>
+                    <button type="button" onclick="openLocalSavesModal()" title="Zapisane lokalnie dokumenty"
+                        class="toolbar-btn">
+                        <i data-lucide="save" class="icon-md"></i>
+                    </button>
+                    <button type="button" onclick="exportMarkdown()" title="Eksportuj do Markdown (.md)"
+                        class="toolbar-btn">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            data-lucide="download" aria-hidden="true" class="lucide lucide-download icon-md">
+                            <path d="M12 15V3"></path>
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <path d="m7 10 5 5 5-5"></path>
+                        </svg>
+                    </button>
+                    <button type="button" onclick="exportHtml()" title="Zapisz jako HTML (.html)" class="toolbar-btn">
+                        <i data-lucide="file-down" class="icon-md"></i>
+                    </button>
+                    <button type="button" onclick="confirmClearEditor()" title="Wyczyść dokument"
+                        class="toolbar-btn toolbar-btn-danger">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            data-lucide="trash-2" aria-hidden="true" class="lucide lucide-trash-2 icon-md">
+                            <path d="M10 11v6"></path>
+                            <path d="M14 11v6"></path>
+                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path>
+                            <path d="M3 6h18"></path>
+                            <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                        </svg>
+                    </button>
+                    <button type="button" onclick="toggleDarkMode()" title="Przełącz motyw jasny/ciemny"
+                        class="toolbar-btn">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            data-lucide="sun" aria-hidden="true" id="theme-icon"
+                            class="lucide lucide-sun lucide-moon icon-md">
+                            <circle cx="12" cy="12" r="4"></circle>
+                            <path d="M12 2v2"></path>
+                            <path d="M12 20v2"></path>
+                            <path d="m4.93 4.93 1.41 1.41"></path>
+                            <path d="m17.66 17.66 1.41 1.41"></path>
+                            <path d="M2 12h2"></path>
+                            <path d="M20 12h2"></path>
+                            <path d="m6.34 17.66-1.41 1.41"></path>
+                            <path d="m19.07 4.93-1.41 1.41"></path>
+                        </svg>
+                    </button>
+                </div>
+            </header>
+
+            <!-- ReactFindReplaceExtension Bar -->
+            <div id="find-replace-bar" class="find-bar hidden">
+                <div class="find-input-wrap">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        data-lucide="search" aria-hidden="true" class="lucide lucide-search icon-sm">
+                        <path d="m21 21-4.34-4.34"></path>
+                        <circle cx="11" cy="11" r="8"></circle>
+                    </svg>
+                    <input id="find-input" type="text" placeholder="Znajdź tekst..." class="find-input">
+                </div>
+                <div class="find-input-wrap">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        data-lucide="replace" aria-hidden="true" class="lucide lucide-replace icon-sm">
+                        <path d="M14 4a1 1 0 0 1 1-1"></path>
+                        <path d="M15 10a1 1 0 0 1-1-1"></path>
+                        <path d="M21 4a1 1 0 0 0-1-1"></path>
+                        <path d="M21 9a1 1 0 0 1-1 1"></path>
+                        <path d="m3 7 3 3 3-3"></path>
+                        <path d="M6 10V5a2 2 0 0 1 2-2h2"></path>
+                        <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                    </svg>
+                    <input id="replace-input" type="text" placeholder="Zamień na..." class="find-input">
+                </div>
+                <button type="button" onclick="performReplaceAll()" class="btn-primary-xs">Zamień wszystko</button>
+                <button type="button" onclick="toggleFindReplace()" class="toolbar-btn ms-auto"
+                    style="height: 1.5rem; min-width: 1.5rem;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        data-lucide="x" aria-hidden="true" class="lucide lucide-x icon-sm">
+                        <path d="M18 6 6 18"></path>
+                        <path d="m6 6 12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- SCROLLABLE EDITOR CONTENT AREA -->
+            <main id="editor-scroll-container" class="editor-viewport">
+                <!-- DraggableBlockPlugin Handle -->
+                <div id="block-drag-handle" title="Przeciągnij blok, aby zmienić kolejność" class="drag-handle"
+                    draggable="true" style="top: 80.3906px;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        data-lucide="grip-vertical" aria-hidden="true" class="lucide lucide-grip-vertical icon-sm">
+                        <circle cx="9" cy="12" r="1"></circle>
+                        <circle cx="9" cy="5" r="1"></circle>
+                        <circle cx="9" cy="19" r="1"></circle>
+                        <circle cx="15" cy="12" r="1"></circle>
+                        <circle cx="15" cy="5" r="1"></circle>
+                        <circle cx="15" cy="19" r="1"></circle>
+                    </svg>
+                </div>
+
+                <!-- ContentEditable Surface -->
+                <div id="editor-surface" contenteditable="true" spellcheck="true" class=""><span class="datetime-pill"
+                        contenteditable="false"><i data-lucide="calendar" class="icon-sm"></i><span>6 gru 2026,
+                            05:53</span></span>&nbsp;<div class="editor-block-wrapper pullquote-block"
+                        contenteditable="false">
+                        <div contenteditable="true" class="pullquote-text">„Design to nie tylko wygląd i odczucia.
+                            Design to sposób, w jaki coś działa.”</div>
+                        <div contenteditable="true" class="pullquote-author">— Autor cytatu</div>
+                    </div>
+                    <p><br></p>
+                    <div class="editor-block-wrapper card-block" contenteditable="false">
+                        <div class="card-block-header">
+                            <i data-lucide="pin" class="icon-sm"></i>
+                            <span contenteditable="true">Tytuł karty informacyjnej</span>
+                        </div>
+                        <div contenteditable="true" class="card-block-text">Opis lub kluczowa informacja wewnątrz karty.
+                        </div>
+                    </div>
+                    <p><br></p>
+                </div>
+
+                <!-- Source Code Editor Surface -->
+                <textarea id="source-editor" class="source-code-editor hidden" spellcheck="false"
+                    placeholder="&lt;!-- Kod źródłowy HTML dokumentu... --&gt;"></textarea>
+            </main>
+
+            <!-- Floating Selection Toolbar -->
+            <div id="floating-toolbar" class="floating-toolbar hidden" style="top: 72px; left: 361.078px;">
+                <button type="button" onclick="execCmd('bold')" class="float-btn" title="Pogrubienie"><svg
+                        xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        data-lucide="bold" aria-hidden="true" class="lucide lucide-bold icon-sm">
+                        <path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"></path>
+                    </svg></button>
+                <button type="button" onclick="execCmd('italic')" class="float-btn" title="Kursywa"><svg
+                        xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        data-lucide="italic" aria-hidden="true" class="lucide lucide-italic icon-sm">
+                        <line x1="19" x2="10" y1="4" y2="4"></line>
+                        <line x1="14" x2="5" y1="20" y2="20"></line>
+                        <line x1="15" x2="9" y1="4" y2="20"></line>
+                    </svg></button>
+                <button type="button" onclick="execCmd('underline')" class="float-btn" title="Podkreślenie"><svg
+                        xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        data-lucide="underline" aria-hidden="true" class="lucide lucide-underline icon-sm">
+                        <path d="M6 4v6a6 6 0 0 0 12 0V4"></path>
+                        <line x1="4" x2="20" y1="20" y2="20"></line>
+                    </svg></button>
+                <button type="button" onclick="execCmd('strikeThrough')" class="float-btn" title="Przekreślenie"><svg
+                        xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        data-lucide="strikethrough" aria-hidden="true" class="lucide lucide-strikethrough icon-sm">
+                        <path d="M16 4H9a3 3 0 0 0-2.83 4"></path>
+                        <path d="M14 12a4 4 0 0 1 0 8H6"></path>
+                        <line x1="4" x2="20" y1="12" y2="12"></line>
+                    </svg></button>
+                <button type="button" onclick="wrapInlineCode()" class="float-btn" title="Kod"><svg
+                        xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        data-lucide="code" aria-hidden="true" class="lucide lucide-code icon-sm">
+                        <path d="m16 18 6-6-6-6"></path>
+                        <path d="m8 6-6 6 6 6"></path>
+                    </svg></button>
+                <div class="float-sep"></div>
+                <button type="button" onclick="openLinkModal()" class="float-btn" title="Dodaj link"><svg
+                        xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        data-lucide="link" aria-hidden="true" class="lucide lucide-link icon-sm">
+                        <path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13"></path>
+                        <path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11"></path>
+                        <path d="m9 15 6-6"></path>
+                    </svg></button>
+                <button type="button" onclick="openRubyModal()" class="float-btn" title="Adnotacja Ruby"><svg
+                        xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        data-lucide="languages" aria-hidden="true" class="lucide lucide-languages icon-sm">
+                        <path d="m5 8 6 6"></path>
+                        <path d="m4 14 6-6 2-3"></path>
+                        <path d="M2 5h12"></path>
+                        <path d="M7 2h1"></path>
+                        <path d="m22 22-5-10-5 10"></path>
+                        <path d="M14 18h6"></path>
+                    </svg></button>
+            </div>
+
+            <!-- ComponentPicker (Slash "/" Menu) -->
+            <div id="slash-menu" class="slash-menu hidden">
+                <div class="slash-header">Wstaw blok</div>
+                <div id="slash-menu-items"></div>
+            </div>
+
+            <!-- BOTTOM ACTIVITY BAR -->
+            <footer class="activity-bar">
+                <div class="activity-group">
+                    <span id="word-count">32 słów</span>
+                    <span>•</span>
+                    <span id="char-count">192 znaków</span>
+                </div>
+
+                <div class="activity-group ms-auto">
+                    <button type="button" id="speech-btn" onclick="toggleSpeechToText()" title="Dyktowanie głosowe"
+                        class="activity-btn">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            data-lucide="mic" aria-hidden="true" class="lucide lucide-mic icon-sm">
+                            <path d="M12 19v3"></path>
+                            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                            <rect x="9" y="2" width="6" height="13" rx="3"></rect>
+                        </svg>
+                        <span id="speech-label">Dyktuj</span>
+                    </button>
+
+                    <button type="button" id="readonly-btn" onclick="toggleReadOnly()" title="Tryb tylko do odczytu"
+                        class="activity-btn">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            data-lucide="lock-open" aria-hidden="true" id="readonly-icon"
+                            class="lucide lucide-lock-open lucide-lock icon-sm">
+                            <rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect>
+                            <path d="M7 11V7a5 5 0 0 1 9.9-1"></path>
+                        </svg>
+                        <span id="readonly-label">Edycja</span>
+                    </button>
+
+                    <button type="button" onclick="openShortcutsModal()" title="Skróty klawiszowe" class="activity-btn">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            data-lucide="keyboard" aria-hidden="true" class="lucide lucide-keyboard icon-sm">
+                            <path d="M10 8h.01"></path>
+                            <path d="M12 12h.01"></path>
+                            <path d="M14 8h.01"></path>
+                            <path d="M16 12h.01"></path>
+                            <path d="M18 8h.01"></path>
+                            <path d="M6 8h.01"></path>
+                            <path d="M7 16h10"></path>
+                            <path d="M8 12h.01"></path>
+                            <rect width="20" height="16" x="2" y="4" rx="2"></rect>
+                        </svg>
+                        <span>Skróty</span>
+                    </button>
+
+                    <select id="language-selector" onchange="changeLanguage(this.value)"
+                        title="Język i kierunek (LTR/RTL)" class="lang-select">
+                        <option value="pl|ltr">PL (LTR)</option>
+                        <option value="en|ltr">EN (LTR)</option>
+                        <option value="ar|rtl">AR (RTL)</option>
+                    </select>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Reusable Modal Overlay -->
+    <div id="modal-overlay" class="modal-overlay hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="modal-title" class="modal-title">Wyczyścić zawartość edytora?</h3>
+                <button type="button" onclick="closeModal()" class="toolbar-btn"
+                    style="height: 1.5rem; min-width: 1.5rem;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        data-lucide="x" aria-hidden="true" class="lucide lucide-x icon-md">
+                        <path d="M18 6 6 18"></path>
+                        <path d="m6 6 12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <div id="modal-body" class="modal-body">
+                <p>Wszystkie bloki i tekst zostaną usunięte. Tej operacji nie można cofnąć.</p>
+            </div>
+            <div id="modal-footer" class="modal-footer"><button type="button" onclick="closeModal()"
+                    class="btn-outline">Anuluj</button>
+                <button type="button" onclick="clearEditorNow()" class="btn-danger">Wyczyść wszystko</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast-box hidden">Tryb wizualny edytora</div>
+
+    <script src="app.js">
+
+    </script>
+
+</body>
+
+</html>
